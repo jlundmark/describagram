@@ -24,16 +24,16 @@ Maintainer tooling that is not part of the shipped skill. `build_icons.py` conve
 - Curves are sampled at 3 to 18 points per segment depending on length. `[build_icons.py:flatten]`
 - Subpaths with fewer than three points are dropped; an SVG that yields no polygons is left out. `[build_icons.py:flatten]`
 - Tag parsing depends on the text layout of `dist/index.mjs` (`name: "..."` followed by `tags: [...]`). A change in that file's format yields missing tags, not an error. `[build_icons.py:read_tags]`
-- The output layer format must match what `panel-diagram/scripts/render_diagram.py` reads; see [`../panel-diagram/scripts/README.md`](../panel-diagram/scripts/README.md). `[build_icons.py:flatten]`
+- The output layer format must match what `describagram/scripts/render_diagram.py` reads; see [`../describagram/scripts/README.md`](../describagram/scripts/README.md). `[build_icons.py:flatten]`
 
 ## Side Effects
 
 - Reads every SVG in `<package>/assets/duotone/` and `<package>/dist/index.mjs`. `[build_icons.py:main]`
-- Overwrites `panel-diagram/assets/icons.json` and `panel-diagram/assets/icon-tags.json`, located relative to the script, not the current folder. Creates the folder if missing. No backup is kept. `[build_icons.py:ASSETS]`
+- Overwrites `describagram/assets/icons.json` and `describagram/assets/icon-tags.json`, located relative to the script, not the current folder. Creates the folder if missing. No backup is kept. `[build_icons.py:ASSETS]`
 - Not atomic: `icons.json` is written before the tag file is read, so a failure there leaves a new `icons.json` beside an old `icon-tags.json`. A wrong `<package>` path writes an `icons.json` with no icons before failing. `[build_icons.py:main]`
 - No network use and no subprocesses. `[build_icons.py:main]`
 
 ## Verification
 
 - Run: `<test-command>` (the repository has no automated tests).
-- Manual check after a rebuild: `python panel-diagram/scripts/render_diagram.py --list-icons database` should list icons, then re-render an example from `examples/`.
+- Manual check after a rebuild: `python describagram/scripts/render_diagram.py --list-icons database` should list icons, then re-render an example from `examples/`.

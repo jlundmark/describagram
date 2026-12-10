@@ -1,9 +1,9 @@
 ---
-name: panel-diagram
+name: describagram
 description: Create clean architecture diagrams as PNG pictures, in a light or dark theme, with icons, colored column panels (or no panels), boxes, arrows and a legend, and insert them into Word documents. Use this skill whenever the user asks for an architecture diagram, system diagram, solution overview, component diagram, data-flow or integration diagram, or any boxes-and-arrows picture, especially when the result will go into a Word document, report, as-built or design document, PDF or slide, or when they ask for a light, dark, white-background or print-friendly diagram. Also use it when a document you are building has a section that calls for a diagram, even if the user did not ask for one by name.
 ---
 
-# Panel Diagram
+# Describagram
 
 Draw an architecture diagram as a picture file, in a light or dark theme, then place it in a document.
 

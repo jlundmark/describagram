@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert Phosphor duotone SVG icons into panel-diagram/assets/icons.json.
+"""Convert Phosphor duotone SVG icons into describagram/assets/icons.json.
 
 Maintainer tool; it is not part of the skill package. The renderer draws icons
 as plain filled polygons so it needs nothing beyond matplotlib. This script
@@ -21,7 +21,7 @@ from pathlib import Path
 
 from svgelements import SVG, Arc, Close, CubicBezier, Line, Move, Path as SvgPath, QuadraticBezier, Shape
 
-ASSETS = Path(__file__).resolve().parent.parent / "panel-diagram" / "assets"
+ASSETS = Path(__file__).resolve().parent.parent / "describagram" / "assets"
 SUFFIX = "-duotone"
 
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuild panel-diagram.zip from the panel-diagram/ folder."""
+"""Rebuild describagram.zip from the describagram/ folder."""
 import zipfile
 from pathlib import Path
 
 root = Path(__file__).parent
-skill = root / "panel-diagram"
-out = root / "panel-diagram.zip"
+skill = root / "describagram"
+out = root / "describagram.zip"
 
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
     for path in sorted(skill.rglob("*")):

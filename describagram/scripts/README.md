@@ -1,4 +1,4 @@
-# panel-diagram/scripts
+# describagram/scripts
 
 ## Overview
 
@@ -78,4 +78,4 @@ Spec keys read by the code:
 ## Verification
 
 - Run: `<test-command>` (the repository has no automated tests).
-- Manual check, from the repository root: `python panel-diagram/scripts/render_diagram.py examples/order-pipeline.json out.png` should print a line starting with `OK`.
+- Manual check, from the repository root: `python describagram/scripts/render_diagram.py examples/order-pipeline.json out.png` should print a line starting with `OK`.
