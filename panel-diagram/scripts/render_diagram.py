@@ -38,7 +38,7 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 THEMES = {
     "light": {
         "bg": "#ffffff", "ink": "#1f2937", "title": "#111827", "muted": "#4b5563",
-        "node_fill": "#ffffff", "node_border": "#334155",
+        "node_fill": "#ffffff", "node_border": "#8b95a5", "tint_nodes": True,
         "group_fill": (1, 1, 1, 0.45), "group_border": "#475569",
         "legend_border": "#9ca3af", "badge_alpha": 0.13,
         "palette": {
@@ -54,10 +54,10 @@ THEMES = {
         "edges": {"data": "#2f6db5", "control": "#4f9a3a", "trigger": "#d9822b", "dependency": "#6b7280"},
     },
     "dark": {
-        "bg": "#0f172a", "ink": "#e5e7eb", "title": "#f8fafc", "muted": "#a3adba",
-        "node_fill": "#1e293b", "node_border": "#64748b",
-        "group_fill": (1, 1, 1, 0.05), "group_border": "#94a3b8",
-        "legend_border": "#475569", "badge_alpha": 0.2,
+        "bg": "#17181a", "ink": "#e4e4e1", "title": "#f4f4f2", "muted": "#9c9fa5",
+        "node_fill": "#222326", "node_border": "#4c4f55", "tint_nodes": False,
+        "group_fill": (1, 1, 1, 0.05), "group_border": "#7c8087",
+        "legend_border": "#3a3c41", "badge_alpha": 0.2,
         "palette": {
             "blue": ("#16263f", "#3b6aa8", "#7fb2f0"),
             "orange": ("#3a2616", "#a8642a", "#f0a868"),
@@ -85,14 +85,14 @@ MARGIN = 28
 GUTTER = 48
 PANEL_PAD_X = 24
 ROW_GAP = 36
-NODE_PAD = 9
+NODE_PAD = 8
 GROUP_INSET = 8
 GROUP_PAD_BOTTOM = 12
 LABEL_PT, SUB_PT, EDGE_PT = 10, 8.5, 7.5
 PANEL_TITLE_PT, GROUP_TITLE_PT = 11.5, 9.5
 TITLE_PT, SUBTITLE_PT = 21, 10
-ARROW_LEN, ARROW_HALF = 9, 4.2
-ICON_BOX, ICON_SIZE, ICON_GAP, ICON_GRID = 36, 25, 9, 256  # badge size, glyph size, gap to text
+ARROW_LEN, ARROW_HALF = 8, 3.6
+ICON_BOX, ICON_SIZE, ICON_GAP, ICON_GRID = 36, 24, 8, 256  # badge size, glyph size, gap to text
 
 
 class SpecError(Exception):
@@ -238,7 +238,7 @@ def build(spec, theme_name=None, panel_style=None):
                                     + (f'Did you mean: {", ".join(close)}? ' if close else "")
                                     + "Search names with --list-icons <term>")
                 text_w -= ICON_BOX + ICON_GAP
-            node.label_lines = wrap(node.label, LABEL_PT, True, text_w)
+            node.label_lines = wrap(node.label, LABEL_PT, False, text_w)
             node.sub_lines = wrap(node.sublabel, SUB_PT, False, text_w) if node.sublabel else []
             node.h = max(ICON_BOX + 2 * NODE_PAD if node.icon else 40, 2 * NODE_PAD + len(node.label_lines) * line_height(LABEL_PT)
                          + (3 if node.sub_lines else 0)
@@ -251,7 +251,7 @@ def build(spec, theme_name=None, panel_style=None):
             if "group" in item:
                 group = Group(item, pi)
                 group.w = inner + 8
-                group.title_lines = wrap(group.title, GROUP_TITLE_PT, True, group.w - 16)
+                group.title_lines = wrap(group.title, GROUP_TITLE_PT, False, group.w - 16)
                 for child_spec in item.get("nodes", []):
                     group.children.append(add_node(child_spec, group))
                 if not group.children:
@@ -602,7 +602,7 @@ def draw(layout, out_path, scale):
     for p in layout["panels"]:
         fill, border, accent = palette[p["color"]]
         if style != "none":
-            rounded(ax, p["x"], top, p["w"], bottom - top, 10, edgecolor=border, lw=1.2, zorder=1,
+            rounded(ax, p["x"], top, p["w"], bottom - top, 10, edgecolor=border, lw=0.8, zorder=1,
                     facecolor=fill if style == "filled" else "none")
         lh = line_height(PANEL_TITLE_PT)
         y0 = top + header_h / 2 - (len(p["title_lines"]) - 1) * lh / 2
@@ -619,7 +619,7 @@ def draw(layout, out_path, scale):
                 lw=1, linestyle=(0, (4, 3)), zorder=2)
         lh = line_height(GROUP_TITLE_PT)
         for i, ln in enumerate(g.title_lines):
-            text(ax, g.cx, g.y + 8 + lh / 2 + i * lh, ln, GROUP_TITLE_PT, ink, bold=True, zorder=2)
+            text(ax, g.cx, g.y + 8 + lh / 2 + i * lh, ln, GROUP_TITLE_PT, muted, zorder=2)
 
     labels = []
     for e in layout["edges"]:
@@ -631,7 +631,7 @@ def draw(layout, out_path, scale):
             pts[-1] = arrow_head(ax, pts[-1], pts[-2], color, 3)
             if e["both"]:
                 pts[0] = arrow_head(ax, pts[0], pts[1], color, 3)
-        ax.add_line(Line2D([p[0] for p in pts], [p[1] for p in pts], color=color, lw=1.6,
+        ax.add_line(Line2D([p[0] for p in pts], [p[1] for p in pts], color=color, lw=1.2,
                            linestyle=(0, (5, 3)) if dashed else "-", solid_joinstyle="round",
                            solid_capstyle="butt", zorder=3))
         if e["label"]:
@@ -644,16 +644,28 @@ def draw(layout, out_path, scale):
             if best == segs[-1]:  # keep clear of the arrowhead
                 x2 -= ARROW_LEN * (x2 > x1) - ARROW_LEN * (x2 < x1)
                 y2 -= ARROW_LEN * (y2 > y1) - ARROW_LEN * (y2 < y1)
-            labels.append(((x1 + x2) / 2, (y1 + y2) / 2, e["label"]))
+            others = [s for o in layout["edges"] if o is not e for s in zip(o["pts"], o["pts"][1:])]
+            hw, hh = tw / 2 + 5, line_height(EDGE_PT) / 2 + 3
+
+            def clear(cx, cy):
+                return not any(min(a[0], b[0]) < cx + hw and max(a[0], b[0]) > cx - hw
+                               and min(a[1], b[1]) < cy + hh and max(a[1], b[1]) > cy - hh for a, b in others)
+
+            spots = [(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t) for t in (0.5, 0.3, 0.7)]
+            for (ax1, ay1), (ax2, ay2) in sorted(horizontal or segs, key=seg_len, reverse=True):
+                if seg_len(((ax1, ay1), (ax2, ay2))) >= tw + 30:
+                    spots += [(ax1 + (ax2 - ax1) * t, ay1 + (ay2 - ay1) * t) for t in (0.5, 0.3, 0.7)]
+            lx_, ly_ = next((s for s in spots if clear(*s)), spots[0])
+            labels.append((lx_, ly_, e["label"]))
 
     for n in layout["nodes"]:
         fill, border, accent = palette[layout["panels"][n.panel]["color"]]
         # Without filled panels, the boxes carry the panel color instead.
         node_fill, node_border = ((theme["node_fill"], theme["node_border"]) if style == "filled"
-                                  else (fill, border))
+                                  else (fill if theme["tint_nodes"] else theme["node_fill"], border))
         if n.style != "text":
             rounded(ax, n.x, n.y, n.w, n.h, 6, facecolor=n.fill or node_fill, edgecolor=node_border,
-                    lw=1.1 if style == "filled" else 1.4,
+                    lw=0.8 if style == "filled" else 1,
                     linestyle=(0, (4, 3)) if n.style == "dashed" else "-", zorder=4)
         text_x = n.cx
         if n.icon:
@@ -668,7 +680,7 @@ def draw(layout, out_path, scale):
         block = len(n.label_lines) * lh1 + (3 if n.sub_lines else 0) + len(n.sub_lines) * lh2
         y = n.cy - block / 2
         for ln in n.label_lines:
-            text(ax, text_x, y + lh1 / 2, ln, LABEL_PT, ink, bold=True, zorder=5)
+            text(ax, text_x, y + lh1 / 2, ln, LABEL_PT, theme["title"], zorder=5)
             y += lh1
         y += 3 if n.sub_lines else 0
         for ln in n.sub_lines:
@@ -682,16 +694,16 @@ def draw(layout, out_path, scale):
     if layout["show_legend"]:
         items = [(layout["edge_types"][t], layout["edge_types"][t].get("label", t)) for t in layout["used_types"]]
         sample, gap = 44, 26
-        heading_w = text_width("Legend", 9, True)
+        heading_w = text_width("Legend", 8.5)
         total = heading_w + 18 + sum(sample + 8 + text_width(lbl, 8.5) for _, lbl in items) + gap * (len(items) - 1)
         lx, ly, lh = (w - total - 32) / 2, layout["legend_y"], layout["legend_h"]
-        rounded(ax, lx, ly, total + 32, lh, 6, facecolor=theme["bg"], edgecolor=theme["legend_border"], lw=1, zorder=2)
+        rounded(ax, lx, ly, total + 32, lh, 6, facecolor=theme["bg"], edgecolor=theme["legend_border"], lw=0.8, zorder=2)
         cy, x = ly + lh / 2, lx + 16
-        text(ax, x, cy, "Legend", 9, ink, bold=True, ha="left")
+        text(ax, x, cy, "Legend", 8.5, ink, ha="left")
         x += heading_w + 18
         for et, lbl in items:
             end = arrow_head(ax, (x + sample, cy), (x, cy), et["color"], 3)
-            ax.add_line(Line2D([x, end[0]], [cy, cy], color=et["color"], lw=1.6,
+            ax.add_line(Line2D([x, end[0]], [cy, cy], color=et["color"], lw=1.2,
                                linestyle=(0, (5, 3)) if et.get("dashed") else "-", zorder=3))
             text(ax, x + sample + 8, cy, lbl, 8.5, muted, ha="left")
             x += sample + 8 + text_width(lbl, 8.5) + gap
