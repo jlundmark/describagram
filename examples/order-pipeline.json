@@ -1,0 +1,142 @@
+{
+  "title": "Order Processing Pipeline",
+  "panels": [
+    {
+      "title": "Clients",
+      "color": "gray",
+      "width": 0.8,
+      "nodes": [
+        {
+          "id": "web",
+          "label": "Web Shop",
+          "icon": "globe"
+        },
+        {
+          "id": "mobile",
+          "label": "Mobile App",
+          "icon": "device-mobile"
+        },
+        {
+          "id": "partner",
+          "label": "Partner System",
+          "sublabel": "External",
+          "style": "dashed",
+          "icon": "buildings"
+        }
+      ]
+    },
+    {
+      "title": "API Layer",
+      "color": "blue",
+      "nodes": [
+        {
+          "id": "gateway",
+          "label": "API Gateway",
+          "sublabel": "Auth, rate limits",
+          "row": 1,
+          "icon": "shield-check"
+        }
+      ]
+    },
+    {
+      "title": "Services",
+      "color": "green",
+      "nodes": [
+        {
+          "id": "orders",
+          "label": "Order Service",
+          "icon": "shopping-cart"
+        },
+        {
+          "id": "payments",
+          "label": "Payment Service",
+          "icon": "credit-card"
+        },
+        {
+          "id": "notify",
+          "label": "Notification Service",
+          "sublabel": "Email and SMS",
+          "icon": "bell"
+        }
+      ]
+    },
+    {
+      "title": "Data",
+      "color": "purple",
+      "nodes": [
+        {
+          "id": "db",
+          "label": "Orders Database",
+          "sublabel": "Relational",
+          "icon": "database"
+        },
+        {
+          "id": "queue",
+          "label": "Event Queue",
+          "icon": "queue"
+        },
+        {
+          "id": "cache",
+          "label": "Cache",
+          "sublabel": "Session data",
+          "icon": "lightning"
+        }
+      ]
+    }
+  ],
+  "edge_types": {
+    "async": {
+      "color": "#8b5cf6",
+      "dashed": true,
+      "label": "Async event"
+    }
+  },
+  "edges": [
+    {
+      "from": "web",
+      "to": "gateway",
+      "label": "HTTPS"
+    },
+    {
+      "from": "mobile",
+      "to": "gateway"
+    },
+    {
+      "from": "partner",
+      "to": "gateway"
+    },
+    {
+      "from": "gateway",
+      "to": "orders"
+    },
+    {
+      "from": "gateway",
+      "to": "cache",
+      "type": "dependency"
+    },
+    {
+      "from": "orders",
+      "to": "payments"
+    },
+    {
+      "from": "orders",
+      "to": "db",
+      "both": true
+    },
+    {
+      "from": "orders",
+      "to": "notify",
+      "type": "async"
+    },
+    {
+      "from": "payments",
+      "to": "queue",
+      "type": "async"
+    },
+    {
+      "from": "queue",
+      "to": "notify",
+      "type": "async"
+    }
+  ]
+}

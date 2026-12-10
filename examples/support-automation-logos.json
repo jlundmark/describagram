@@ -1,0 +1,53 @@
+{
+  "title": "Support Request Automation",
+  "subtitle": "Example with brand logos: requests from chat and email become tracked work items",
+  "panels": [
+    {
+      "title": "Channels",
+      "color": "blue",
+      "nodes": [
+        {"id": "teams", "label": "Microsoft Teams", "sublabel": "Support channel", "icon": "microsoft-teams-logo"},
+        {"id": "slack", "label": "Slack", "sublabel": "Partner workspace", "icon": "slack-logo"},
+        {"id": "outlook", "label": "Outlook", "sublabel": "Shared mailbox", "icon": "microsoft-outlook-logo"}
+      ]
+    },
+    {
+      "title": "Automation",
+      "color": "purple",
+      "nodes": [
+        {"id": "hook", "label": "Webhook Receiver", "sublabel": "Validates requests", "icon": "webhooks-logo", "row": 0},
+        {"id": "ai", "label": "OpenAI", "sublabel": "Classify and summarize", "icon": "open-ai-logo", "row": 1},
+        {"id": "router", "label": "Routing Rules", "sublabel": "Priority and owner", "icon": "flow-arrow", "row": 2}
+      ]
+    },
+    {
+      "title": "Work Tracking",
+      "color": "green",
+      "nodes": [
+        {"id": "github", "label": "GitHub Issues", "sublabel": "Engineering bugs", "icon": "github-logo"},
+        {"id": "notion", "label": "Notion", "sublabel": "Knowledge base", "icon": "notion-logo"},
+        {"id": "stripe", "label": "Stripe", "sublabel": "Billing lookups", "icon": "stripe-logo"}
+      ]
+    },
+    {
+      "title": "Reporting",
+      "color": "orange",
+      "nodes": [
+        {"id": "excel", "label": "Excel", "sublabel": "Weekly export", "icon": "microsoft-excel-logo", "row": 0},
+        {"id": "drive", "label": "Google Drive", "sublabel": "Archived reports", "icon": "google-drive-logo", "row": 1}
+      ]
+    }
+  ],
+  "edges": [
+    {"from": "teams", "to": "hook"},
+    {"from": "slack", "to": "hook"},
+    {"from": "outlook", "to": "hook"},
+    {"from": "hook", "to": "ai", "type": "control"},
+    {"from": "ai", "to": "router", "type": "control"},
+    {"from": "router", "to": "github", "label": "bug"},
+    {"from": "router", "to": "notion", "label": "how-to"},
+    {"from": "router", "to": "stripe", "label": "billing"},
+    {"from": "github", "to": "excel", "type": "trigger"},
+    {"from": "excel", "to": "drive"}
+  ]
+}

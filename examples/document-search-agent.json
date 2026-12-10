@@ -1,0 +1,190 @@
+{
+  "title": "Document Search Agent",
+  "subtitle": "Example: a chat agent that finds files through a search index and returns download links",
+  "panels": [
+    {
+      "title": "User Interface & Orchestration",
+      "color": "blue",
+      "nodes": [
+        {
+          "id": "user",
+          "label": "User",
+          "sublabel": "Types a prompt",
+          "icon": "user"
+        },
+        {
+          "id": "chat",
+          "label": "Chat Client",
+          "sublabel": "Web or desktop app",
+          "icon": "chat-circle"
+        },
+        {
+          "group": "Chat Agent",
+          "id": "agent",
+          "nodes": [
+            {
+              "id": "topic_search",
+              "label": "Topic: Asset Search",
+              "icon": "magnifying-glass"
+            },
+            {
+              "id": "topic_loop",
+              "label": "Topic: Result Loop",
+              "icon": "repeat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Process Automation",
+      "color": "orange",
+      "nodes": [
+        {
+          "id": "invoke",
+          "label": "Invoke Action",
+          "sublabel": "Called from the agent topic",
+          "icon": "play"
+        },
+        {
+          "id": "query",
+          "label": "Assemble Search Query",
+          "sublabel": "via REST API",
+          "icon": "code"
+        },
+        {
+          "id": "link",
+          "label": "Request Download Link",
+          "sublabel": "Short-lived signed URL",
+          "icon": "link"
+        },
+        {
+          "id": "card",
+          "label": "Generate Result Card",
+          "sublabel": "Previews and download buttons",
+          "icon": "layout"
+        },
+        {
+          "id": "respond",
+          "label": "Return Response",
+          "icon": "arrow-bend-up-left"
+        }
+      ]
+    },
+    {
+      "title": "Grounding Source & Index",
+      "color": "green",
+      "nodes": [
+        {
+          "id": "service",
+          "label": "Search Service",
+          "sublabel": "Standard tier",
+          "row": 0,
+          "icon": "cloud"
+        },
+        {
+          "id": "index",
+          "label": "Search Index",
+          "sublabel": "File metadata, queried via REST API",
+          "row": 1,
+          "icon": "database"
+        }
+      ]
+    },
+    {
+      "title": "Storage & Indexing Pipeline",
+      "color": "yellow",
+      "nodes": [
+        {
+          "id": "blob",
+          "label": "File Storage",
+          "sublabel": "Content files, read-only links",
+          "row": 1,
+          "icon": "hard-drives"
+        },
+        {
+          "id": "lake",
+          "label": "Metadata Store",
+          "sublabel": "File contents never indexed",
+          "row": 2,
+          "icon": "stack"
+        },
+        {
+          "id": "indexer",
+          "label": "Indexer",
+          "sublabel": "Daily run",
+          "row": 4,
+          "icon": "calendar-check"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "chat",
+      "type": "control"
+    },
+    {
+      "from": "chat",
+      "to": "agent",
+      "type": "control"
+    },
+    {
+      "from": "topic_search",
+      "to": "invoke",
+      "label": "call flow"
+    },
+    {
+      "from": "invoke",
+      "to": "query"
+    },
+    {
+      "from": "query",
+      "to": "link"
+    },
+    {
+      "from": "link",
+      "to": "card"
+    },
+    {
+      "from": "card",
+      "to": "respond"
+    },
+    {
+      "from": "respond",
+      "to": "topic_loop",
+      "label": "card"
+    },
+    {
+      "from": "query",
+      "to": "index",
+      "label": "search"
+    },
+    {
+      "from": "link",
+      "to": "blob",
+      "label": "sign URL"
+    },
+    {
+      "from": "service",
+      "to": "index",
+      "type": "control"
+    },
+    {
+      "from": "lake",
+      "to": "index",
+      "label": "metadata only"
+    },
+    {
+      "from": "indexer",
+      "to": "lake",
+      "type": "trigger"
+    },
+    {
+      "from": "blob",
+      "to": "lake",
+      "label": "file listing"
+    }
+  ]
+}
